@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function AnnotationView({ annotations, initialId, onBack, title }: Props) {
-    const [activeId, setActiveId] = useState(initialId ?? annotations[0]?.id);
+    const [activeId, setActiveId] = useState<string | null>(initialId ?? annotations[0]?.id ?? null);
     const cards = useRef(new Map<string, HTMLLIElement>());
     const isFirstPaint = useRef(true);
 
@@ -33,10 +33,25 @@ export function AnnotationView({ annotations, initialId, onBack, title }: Props)
         isFirstPaint.current = false;
     }, [activeId]);
 
+    function closeOnOutsideClick(event: React.MouseEvent<HTMLDivElement>) {
+        const active = annotations[activeIndex];
+        if (!active) return;
+        if ((event.target as Element).closest(".card, button")) return;
+
+        // Dragging a text selection out of the card also ends in a click out here
+        if (window.getSelection()?.isCollapsed === false) return;
+
+        // Don't throw away a note that has unsaved changes
+        const field = cards.current.get(active.id)?.querySelector("textarea");
+        if (field && field.value !== active.note) return;
+
+        setActiveId(null);
+    }
+
     if (annotations.length === 0) return null;
 
     return (
-        <div className="annot">
+        <div className="annot" onClick={closeOnOutsideClick}>
             {(onBack || title) && (
                 <header className="annot__head">
                     {onBack && (
@@ -47,7 +62,7 @@ export function AnnotationView({ annotations, initialId, onBack, title }: Props)
                     {title && <h1 className="annot__title">{title}</h1>}
                     {annotations.length > 1 && (
                         <span className="annot__count">
-                            {activeIndex + 1}/{annotations.length}
+                            {activeIndex === -1 ? annotations.length : `${activeIndex + 1}/${annotations.length}`}
                         </span>
                     )}
                 </header>
