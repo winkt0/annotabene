@@ -1,10 +1,9 @@
-import type { Annotation } from "@/types/annotation";
 import { AnnotationRow } from "@/ui/AnnotationRow";
+import { AnnotationView } from "@/ui/AnnotationView";
 import { DomainGroupRow } from "@/ui/DomainGroupRow";
 import { ClearIcon, SearchIcon, SlidersIcon } from "@/ui/icons";
-import { NoteEditor } from "@/ui/NoteEditor";
 import { SettingsView } from "@/ui/SettingsView";
-import { groupByDomain, searchAnnotations, sortAnnotations } from "@/util/annotations";
+import { getById, getByUrl, groupByDomain, searchAnnotations, sortAnnotations } from "@/util/annotations";
 import { useAnnotations } from "@/util/storage";
 import { useThemeSettings } from "@/util/theme";
 import { useMemo, useState } from "react";
@@ -16,13 +15,14 @@ export default function App() {
     const { annotations, loading } = useAnnotations();
     const [query, setQuery] = useState("");
     const [view, setView] = useState<View>("all");
-    const [editing, setEditing] = useState<Annotation | null>(null);
+    const [annotationToShow, setShowAnnotationView] = useState<string | null>(null);
 
     const { themeSettings, isDark, update } = useThemeSettings();
     const [showSettings, setShowSettings] = useState(false);
 
     const matches = useMemo(() => sortAnnotations(searchAnnotations(annotations, query)), [annotations, query]);
     const groups = useMemo(() => groupByDomain(matches), [matches]);
+    const shownAnnotation = annotationToShow ? getById(annotations, annotationToShow) : undefined;
 
     return (
         <div className="popup">
@@ -33,6 +33,13 @@ export default function App() {
                     onUpdate={update}
                     onBack={() => setShowSettings(false)}
                 />
+            ) : shownAnnotation ? (
+                <AnnotationView
+                    annotations={getByUrl(annotations, shownAnnotation.url)}
+                    initialId={shownAnnotation.id}
+                    onBack={() => setShowAnnotationView(null)}
+                    title={shownAnnotation.website_title}
+                ></AnnotationView>
             ) : (
                 <>
                     <header className="topbar">
@@ -101,22 +108,24 @@ export default function App() {
                                     <AnnotationRow
                                         key={annotation.id}
                                         annotation={annotation}
-                                        onEditNote={setEditing}
+                                        openAnnotation={annotation => setShowAnnotationView(annotation.id)}
                                     />
                                 ))}
                             </ul>
                         ) : (
                             <ul className="list__items">
                                 {groups.map(group => (
-                                    <DomainGroupRow key={group.domain} group={group} onEditNote={setEditing} />
+                                    <DomainGroupRow
+                                        key={group.domain}
+                                        group={group}
+                                        openAnnotation={annotation => setShowAnnotationView(annotation.id)}
+                                    />
                                 ))}
                             </ul>
                         )}
                     </main>
                 </>
             )}
-
-            {editing && <NoteEditor annotation={editing} onClose={() => setEditing(null)} />}
         </div>
     );
 }

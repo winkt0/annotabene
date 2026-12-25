@@ -1,16 +1,15 @@
-import { browser } from "#imports";
 import type { Annotation } from "@/types/annotation";
-import { formatSaved, hostOf } from "@/util/annotations";
+import { formatDate, hostOf } from "@/util/annotations";
 import { PencilIcon } from "./icons";
 
 interface Props {
     annotation: Annotation;
     // Hide the host line when the row already sits inside a domain group.
     showHost?: boolean;
-    onEditNote: (annotation: Annotation) => void;
+    openAnnotation: (annotation: Annotation) => void;
 }
 
-export function AnnotationRow({ annotation: Annotation, showHost = true, onEditNote }: Props) {
+export function AnnotationRow({ annotation: Annotation, showHost = true, openAnnotation }: Props) {
     const host = hostOf(Annotation.url);
 
     function open(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -44,7 +43,7 @@ export function AnnotationRow({ annotation: Annotation, showHost = true, onEditN
                             <span className="row__source-text">{concat_url_and_title()}</span>
                         </span>
                         <time className="row__date" dateTime={new Date(Annotation.createdAt).toISOString()}>
-                            {formatSaved(Annotation.createdAt)}
+                            {formatDate(Annotation.createdAt)}
                         </time>
                     </span>
                 </span>
@@ -55,7 +54,7 @@ export function AnnotationRow({ annotation: Annotation, showHost = true, onEditN
                 className="row__edit"
                 title={Annotation.note ? "Edit note" : "Add note"}
                 aria-label={`${Annotation.note ? "Edit" : "Add"} note for ${Annotation.website_title}`}
-                onClick={() => onEditNote(Annotation)}
+                onClick={() => openAnnotation(Annotation)}
             >
                 <PencilIcon />
             </button>

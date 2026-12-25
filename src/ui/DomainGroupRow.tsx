@@ -1,16 +1,16 @@
 import type { Annotation } from "@/types/annotation";
 import type { DomainGroup } from "@/types/domainGroup";
-import { formatSaved } from "@/util/annotations";
+import { formatDate } from "@/util/annotations";
 import { useState } from "react";
 import { AnnotationRow } from "./AnnotationRow";
 import { ChevronIcon } from "./icons";
 
 interface Props {
     group: DomainGroup;
-    onEditNote: (annotation: Annotation) => void;
+    openAnnotation: (annotation: Annotation) => void;
 }
 
-export function DomainGroupRow({ group, onEditNote }: Props) {
+export function DomainGroupRow({ group, openAnnotation }: Props) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -29,7 +29,7 @@ export function DomainGroupRow({ group, onEditNote }: Props) {
                         <span>
                             {group.annotations.length} {group.annotations.length === 1 ? "page" : "pages"}
                         </span>
-                        <time dateTime={new Date(group.lastSaved).toISOString()}>{formatSaved(group.lastSaved)}</time>
+                        <time dateTime={new Date(group.lastSaved).toISOString()}>{formatDate(group.lastSaved)}</time>
                     </span>
                 </span>
 
@@ -45,7 +45,7 @@ export function DomainGroupRow({ group, onEditNote }: Props) {
                             key={annotation.id}
                             annotation={annotation}
                             showHost={false}
-                            onEditNote={onEditNote}
+                            openAnnotation={openAnnotation}
                         />
                     ))}
                 </ul>

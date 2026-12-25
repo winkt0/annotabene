@@ -29,6 +29,15 @@ export function searchAnnotations(annotations: Annotation[], query: string): Ann
     );
 }
 
+export function getById(annotations: Annotation[], id: string): Annotation | undefined {
+    return annotations.find(a => a.id == id);
+}
+
+// Every annotation saved on this exact URL, oldest first
+export function getByUrl(annotations: Annotation[], url: string): Annotation[] {
+    return annotations.filter(a => a.url === url).sort((a, b) => a.createdAt - b.createdAt);
+}
+
 // TODO
 export function sortAnnotations(annotations: Annotation[]): Annotation[] {
     return annotations.sort((a1, a2) => a2.createdAt - a1.createdAt);
@@ -56,7 +65,7 @@ export function groupByDomain(annotations: Annotation[]): DomainGroup[] {
 const DAY_IN_MS = 86_400_000;
 
 // "just now", "4h", "3d", "6 Mar" / "6 Mar 2024"
-export function formatSaved(timestamp: number, now = Date.now()): string {
+export function formatDate(timestamp: number, now = Date.now()): string {
     const diff = now - timestamp;
 
     if (diff < 60_000) return "just now";
