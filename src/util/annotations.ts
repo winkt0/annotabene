@@ -25,13 +25,14 @@ export function displayUrl(url: string): string {
     return hostOf(url) + pathOf(url);
 }
 
-// TODO: real search, maybe fuzzy ranking so title hit > note hit?
 export function searchAnnotations(annotations: Annotation[], query: string): Annotation[] {
     const q = query.trim().toLowerCase();
     if (!q) return annotations;
 
     return annotations.filter(annotation =>
-        [annotation.website_title, annotation.url, annotation.note].some(field => field?.toLowerCase().includes(q)),
+        [annotation.website_title, annotation.url, annotation.note, annotation.annotated_text].some(field =>
+            field?.toLowerCase().includes(q),
+        ),
     );
 }
 
