@@ -7,30 +7,34 @@ import { BackIcon } from "./icons";
 interface Props {
     /** Every annotation saved on this exact URL, in display order. */
     annotations: Annotation[];
-    /** Which one opens expanded, defaults to the first. */
+    /** Which one opens expanded. Without it all start collapsed, unless there is only one. */
     initialId?: string;
     onBack?: () => void;
     title?: string;
 }
 
 export function AnnotationView({ annotations, initialId, onBack, title }: Props) {
-    const [activeId, setActiveId] = useState<string | null>(initialId ?? annotations[0]?.id ?? null);
+    const [activeId, setActiveId] = useState<string | null>(
+        initialId ?? (annotations.length === 1 ? annotations[0]!.id : null),
+    );
     const cards = useRef(new Map<string, HTMLLIElement>());
     const isFirstPaint = useRef(true);
 
     const activeIndex = annotations.findIndex(annotation => annotation.id === activeId);
 
     useEffect(() => {
+        const firstPaint = isFirstPaint.current;
+        isFirstPaint.current = false;
+
         const card = cards.current.get(activeId ?? "");
         if (!card) return;
 
         // Jump on open, glide on every selection after that.
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         card.scrollIntoView({
-            behavior: isFirstPaint.current || reduced ? "auto" : "smooth",
+            behavior: firstPaint || reduced ? "auto" : "smooth",
             block: "start",
         });
-        isFirstPaint.current = false;
     }, [activeId]);
 
     function closeOnOutsideClick(event: React.MouseEvent<HTMLDivElement>) {

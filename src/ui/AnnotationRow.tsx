@@ -1,6 +1,7 @@
 import type { Annotation } from "@/types/annotation";
 import { formatDate, hostOf } from "@/util/annotations";
-import { PencilIcon } from "./icons";
+import { Favicon } from "./Favicon";
+import { SiteLink } from "./SiteLink";
 
 interface Props {
     annotation: Annotation;
@@ -9,66 +10,34 @@ interface Props {
     openAnnotation: (annotation: Annotation) => void;
 }
 
-export function AnnotationRow({ annotation: Annotation, showHost = true, openAnnotation }: Props) {
-    const host = hostOf(Annotation.url);
-
-    function open(event: React.MouseEvent<HTMLAnchorElement>) {
-        // Let modifier-clicks and middle-clicks behave the way the browser expects
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        browser.tabs.create({ url: Annotation.url });
-        window.close();
-    }
-
-    function concat_url_and_title() {
-        return showHost ? host + ": " + Annotation.website_title : Annotation.website_title;
-    }
+export function AnnotationRow({ annotation, showHost = true, openAnnotation }: Props) {
+    const host = hostOf(annotation.url);
+    const title = annotation.website_title || host;
 
     return (
         <li className="row">
-            <a className="row__link" href={Annotation.url} onClick={open}>
-                <Favicon annotation={Annotation} host={host} />
+            <div className="row__content">
+                <Favicon src={annotation.favicon} host={host} />
 
-                <span className="row__body">
-                    {Annotation.note ? (
-                        <span className="row__note">{Annotation.note}</span>
-                    ) : (
-                        <span className="row__note row__note--empty">No note yet</span>
-                    )}
+                <div className="row__body">
+                    <button
+                        type="button"
+                        className={`row__title${annotation.note ? "" : " row__title--empty"}`}
+                        onClick={() => openAnnotation(annotation)}
+                    >
+                        {annotation.note || "No note yet"}
+                    </button>
 
-                    <span className="row__annotated_text">{Annotation.annotated_text}</span>
+                    <span className="row__annotated_text">{annotation.annotated_text}</span>
 
-                    <span className="row__meta">
-                        <span className="row__source">
-                            <span className="row__source-text">{concat_url_and_title()}</span>
-                        </span>
-                        <time className="row__date" dateTime={new Date(Annotation.createdAt).toISOString()}>
-                            {formatDate(Annotation.createdAt)}
+                    <div className="row__meta">
+                        <SiteLink url={annotation.url}>{showHost ? `${host}: ${title}` : title}</SiteLink>
+                        <time className="row__date" dateTime={new Date(annotation.createdAt).toISOString()}>
+                            {formatDate(annotation.createdAt)}
                         </time>
-                    </span>
-                </span>
-            </a>
-
-            <button
-                type="button"
-                className="row__edit"
-                title={Annotation.note ? "Edit note" : "Add note"}
-                aria-label={`${Annotation.note ? "Edit" : "Add"} note for ${Annotation.website_title}`}
-                onClick={() => openAnnotation(Annotation)}
-            >
-                <PencilIcon />
-            </button>
+                    </div>
+                </div>
+            </div>
         </li>
-    );
-}
-
-function Favicon({ annotation: Annotation, host }: { annotation: Annotation; host: string }) {
-    if (Annotation.favicon) {
-        return <img className="row__icon" src={Annotation.favicon} alt="" width={16} height={16} />;
-    }
-    return (
-        <span className="row__icon row__icon--letter" aria-hidden="true">
-            {host.charAt(0).toUpperCase()}
-        </span>
     );
 }

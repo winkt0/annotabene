@@ -1,5 +1,6 @@
 import type { Annotation } from "@/types/annotation";
 import type { DomainGroup } from "@/types/domainGroup";
+import type { PageGroup } from "@/types/pageGroup";
 
 export function hostOf(url: string): string {
     try {
@@ -19,6 +20,11 @@ export function pathOf(url: string): string {
     }
 }
 
+// Without the protocol, "www." and trailing slash
+export function displayUrl(url: string): string {
+    return hostOf(url) + pathOf(url);
+}
+
 // TODO: real search, maybe fuzzy ranking so title hit > note hit?
 export function searchAnnotations(annotations: Annotation[], query: string): Annotation[] {
     const q = query.trim().toLowerCase();
@@ -27,10 +33,6 @@ export function searchAnnotations(annotations: Annotation[], query: string): Ann
     return annotations.filter(annotation =>
         [annotation.website_title, annotation.url, annotation.note].some(field => field?.toLowerCase().includes(q)),
     );
-}
-
-export function getById(annotations: Annotation[], id: string): Annotation | undefined {
-    return annotations.find(a => a.id == id);
 }
 
 // Every annotation saved on this exact URL, oldest first
@@ -60,6 +62,28 @@ export function groupByDomain(annotations: Annotation[]): DomainGroup[] {
             return { domain, annotations: ordered, lastSaved: createdAt };
         })
         .sort((a, b) => b.lastSaved - a.lastSaved);
+}
+
+// One entry per exact URL, most recently annotated page first
+export function groupByUrl(annotations: Annotation[]): PageGroup[] {
+    const pages = new Map<string, PageGroup>();
+
+    for (const annotation of [...annotations].sort((a, b) => b.createdAt - a.createdAt)) {
+        const page = pages.get(annotation.url);
+        if (page) {
+            page.annotations.push(annotation);
+        } else {
+            pages.set(annotation.url, {
+                url: annotation.url,
+                title: annotation.website_title,
+                favicon: annotation.favicon,
+                annotations: [annotation],
+                lastSaved: annotation.createdAt,
+            });
+        }
+    }
+
+    return [...pages.values()];
 }
 
 const DAY_IN_MS = 86_400_000;

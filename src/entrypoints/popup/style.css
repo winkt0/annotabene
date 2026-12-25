@@ -329,26 +329,18 @@ body {
     opacity: 0;
 }
 
-.row__link {
+.row__content {
     position: relative;
     z-index: 1;
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr);
     gap: 10px;
-    padding: 10px 38px 10px 12px;
-    text-decoration: none;
-    color: inherit;
+    padding: 10px 12px;
     transition: transform 260ms var(--ease);
 }
 
-.row:hover .row__link {
+.row:hover .row__content {
     transform: translateY(-1px);
-}
-
-.row__link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-    border-radius: 10px;
 }
 
 .row__icon {
@@ -374,17 +366,41 @@ body {
     min-width: 0;
 }
 
-.row__note {
+.row__title {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--ink);
+    font: inherit;
     font-size: 13px;
     font-weight: 500;
     letter-spacing: -0.005em;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    cursor: pointer;
 }
 
-.row__note--empty {
+/* Stretches the title's click area over the whole row; only the site link sits above it */
+.row__title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+}
+
+.row__title:focus-visible {
+    outline: none;
+}
+
+.row__title:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.row__title--empty {
     color: var(--ink-3);
 }
 
@@ -409,6 +425,9 @@ body {
 }
 
 .row__source {
+    position: relative;
+    z-index: 1;
+    pointer-events: none; /* the gap beside a short link still belongs to the row */
     flex: 1 1 0; /* shrink instead of pushing the date */
     min-width: 0;
     overflow: hidden;
@@ -417,6 +436,10 @@ body {
 
 .row__source-text {
     display: inline-block;
+    vertical-align: bottom;
+    color: inherit;
+    text-decoration: none;
+    pointer-events: auto;
     max-width: 100%; /* capped -> ellipsis at rest */
     overflow: hidden;
     text-overflow: ellipsis;
@@ -430,57 +453,19 @@ body {
     transition: transform 2600ms linear 350ms;
 }
 
+.row__source-text:hover,
+.row__source-text:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.row__source-text:focus-visible {
+    outline: none;
+}
+
 .row__date {
     flex: none;
     font-variant-numeric: tabular-nums;
-}
-
-/*  Edit-note marker  */
-
-.row__edit {
-    position: absolute;
-    z-index: 2;
-    top: 50%;
-    right: 8px;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 5px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ink-2);
-    cursor: pointer;
-    opacity: 0;
-    transform: translate(5px, -50%);
-    transition:
-        opacity 220ms var(--ease),
-        transform 220ms var(--ease),
-        color 160ms var(--ease-soft),
-        background-color 160ms var(--ease-soft);
-}
-
-.row__edit svg {
-    width: 100%;
-    height: 100%;
-}
-
-.row:hover .row__edit,
-.row:focus-within .row__edit,
-.row__edit:focus-visible {
-    opacity: 1;
-    transform: translate(0, -50%);
-}
-
-.row__edit:hover {
-    color: var(--accent);
-    background: var(--accent-wash);
-}
-
-.row__edit:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
 }
 
 /*  Domain group */

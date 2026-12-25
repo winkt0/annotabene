@@ -1,9 +1,11 @@
+import type { Annotation } from "@/types/annotation";
 import { AnnotationRow } from "@/ui/AnnotationRow";
 import { AnnotationView } from "@/ui/AnnotationView";
 import { DomainGroupRow } from "@/ui/DomainGroupRow";
 import { ClearIcon, SearchIcon, SlidersIcon } from "@/ui/icons";
+import { PageRow } from "@/ui/PageRow";
 import { SettingsView } from "@/ui/SettingsView";
-import { getById, getByUrl, groupByDomain, searchAnnotations, sortAnnotations } from "@/util/annotations";
+import { getByUrl, groupByDomain, groupByUrl, searchAnnotations, sortAnnotations } from "@/util/annotations";
 import { useAnnotations } from "@/util/storage";
 import { useThemeSettings } from "@/util/theme";
 import { useMemo, useState } from "react";
@@ -11,18 +13,27 @@ import "./style.css";
 
 type View = "all" | "by-website";
 
+// The page open in AnnotationView, and the annotation to expand there, if a specific one was clicked
+type OpenPage = { url: string; annotationId?: string };
+
 export default function App() {
     const { annotations, loading } = useAnnotations();
     const [query, setQuery] = useState("");
     const [view, setView] = useState<View>("all");
-    const [annotationToShow, setShowAnnotationView] = useState<string | null>(null);
+    const [openPage, setOpenPage] = useState<OpenPage | null>(null);
 
     const { themeSettings, isDark, update } = useThemeSettings();
     const [showSettings, setShowSettings] = useState(false);
 
     const matches = useMemo(() => sortAnnotations(searchAnnotations(annotations, query)), [annotations, query]);
     const groups = useMemo(() => groupByDomain(matches), [matches]);
-    const shownAnnotation = annotationToShow ? getById(annotations, annotationToShow) : undefined;
+    const pages = useMemo(() => groupByUrl(matches), [matches]);
+    const searching = query.trim().length > 0;
+
+    const pageAnnotations = openPage ? getByUrl(annotations, openPage.url) : [];
+
+    const showPage = (url: string) => setOpenPage({ url });
+    const showAnnotation = ({ url, id }: Annotation) => setOpenPage({ url, annotationId: id });
 
     return (
         <div className="popup">
@@ -33,12 +44,12 @@ export default function App() {
                     onUpdate={update}
                     onBack={() => setShowSettings(false)}
                 />
-            ) : shownAnnotation ? (
+            ) : openPage && pageAnnotations.length > 0 ? (
                 <AnnotationView
-                    annotations={getByUrl(annotations, shownAnnotation.url)}
-                    initialId={shownAnnotation.id}
-                    onBack={() => setShowAnnotationView(null)}
-                    title={shownAnnotation.website_title}
+                    annotations={pageAnnotations}
+                    initialId={openPage.annotationId}
+                    onBack={() => setOpenPage(null)}
+                    title={pageAnnotations.at(-1)?.website_title}
                 ></AnnotationView>
             ) : (
                 <>
@@ -76,7 +87,7 @@ export default function App() {
                                     onClick={() => setView("all")}
                                 >
                                     All
-                                    <span className="tabs__count">{matches.length}</span>
+                                    <span className="tabs__count">{searching ? matches.length : pages.length}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -104,13 +115,15 @@ export default function App() {
                             <Empty searching={query.length > 0} />
                         ) : view === "all" ? (
                             <ul className="list__items">
-                                {matches.map(annotation => (
-                                    <AnnotationRow
-                                        key={annotation.id}
-                                        annotation={annotation}
-                                        openAnnotation={annotation => setShowAnnotationView(annotation.id)}
-                                    />
-                                ))}
+                                {searching
+                                    ? matches.map(annotation => (
+                                          <AnnotationRow
+                                              key={annotation.id}
+                                              annotation={annotation}
+                                              openAnnotation={showAnnotation}
+                                          />
+                                      ))
+                                    : pages.map(page => <PageRow key={page.url} page={page} openPage={showPage} />)}
                             </ul>
                         ) : (
                             <ul className="list__items">
@@ -118,7 +131,9 @@ export default function App() {
                                     <DomainGroupRow
                                         key={group.domain}
                                         group={group}
-                                        openAnnotation={annotation => setShowAnnotationView(annotation.id)}
+                                        searching={searching}
+                                        openPage={showPage}
+                                        openAnnotation={showAnnotation}
                                     />
                                 ))}
                             </ul>

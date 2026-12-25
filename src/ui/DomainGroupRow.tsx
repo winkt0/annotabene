@@ -1,17 +1,25 @@
 import type { Annotation } from "@/types/annotation";
 import type { DomainGroup } from "@/types/domainGroup";
-import { formatDate } from "@/util/annotations";
-import { useState } from "react";
+import { formatDate, groupByUrl } from "@/util/annotations";
+import { useMemo, useState } from "react";
 import { AnnotationRow } from "./AnnotationRow";
 import { ChevronIcon } from "./icons";
+import { PageRow } from "./PageRow";
 
 interface Props {
     group: DomainGroup;
+    // List the matching annotations themselves instead of the pages they are on if the user is searching
+    searching: boolean;
+    openPage: (url: string) => void;
     openAnnotation: (annotation: Annotation) => void;
 }
 
-export function DomainGroupRow({ group, openAnnotation }: Props) {
+export function DomainGroupRow({ group, searching, openPage, openAnnotation }: Props) {
     const [open, setOpen] = useState(false);
+    const pages = useMemo(() => groupByUrl(group.annotations), [group.annotations]);
+
+    const count = searching ? group.annotations.length : pages.length;
+    const unit = searching ? "annotation" : "page";
 
     return (
         <li className={`group${open ? " is-open" : ""}`}>
@@ -27,7 +35,7 @@ export function DomainGroupRow({ group, openAnnotation }: Props) {
                     <span className="group__domain">{group.domain}</span>
                     <span className="group__meta">
                         <span>
-                            {group.annotations.length} {group.annotations.length === 1 ? "page" : "pages"}
+                            {count} {count === 1 ? unit : `${unit}s`}
                         </span>
                         <time dateTime={new Date(group.lastSaved).toISOString()}>{formatDate(group.lastSaved)}</time>
                     </span>
@@ -40,14 +48,16 @@ export function DomainGroupRow({ group, openAnnotation }: Props) {
 
             {open && (
                 <ul className="group__items">
-                    {group.annotations.map(annotation => (
-                        <AnnotationRow
-                            key={annotation.id}
-                            annotation={annotation}
-                            showHost={false}
-                            openAnnotation={openAnnotation}
-                        />
-                    ))}
+                    {searching
+                        ? group.annotations.map(annotation => (
+                              <AnnotationRow
+                                  key={annotation.id}
+                                  annotation={annotation}
+                                  showHost={false}
+                                  openAnnotation={openAnnotation}
+                              />
+                          ))
+                        : pages.map(page => <PageRow key={page.url} page={page} openPage={openPage} />)}
                 </ul>
             )}
         </li>
