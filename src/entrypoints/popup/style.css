@@ -1065,6 +1065,26 @@ body {
     color: var(--ink);
 }
 
+.backup {
+    margin: 20px 0 0;
+}
+
+.backup__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.backup__status {
+    margin: 8px 0 0;
+    color: var(--ink-3);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.backup__status--error {
+    color: #d1435b;
+}
+
 /* ─── Annotation view ─────────────────────────────────────────────────────── */
 
 .annot {

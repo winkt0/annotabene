@@ -6,6 +6,7 @@ import {
     type Palette,
     type ThemeSettings,
 } from "@/util/theme";
+import { BackupSection } from "./BackupSection";
 import { BackIcon, CheckIcon } from "./icons";
 
 const APPEARANCES: { id: Appearance; label: string }[] = [
@@ -74,6 +75,8 @@ export function SettingsView({ themeSettings: theme, isDark, onUpdate, onBack }:
                         Reset to defaults
                     </button>
                 )}
+
+                <BackupSection />
             </div>
         </div>
     );

@@ -1,6 +1,7 @@
 import type { Annotation } from "@/types/annotation";
 import { AnnotationRow } from "@/ui/AnnotationRow";
 import { AnnotationView } from "@/ui/AnnotationView";
+import { SETTINGS_HASH } from "@/ui/BackupSection";
 import { DomainGroupRow } from "@/ui/DomainGroupRow";
 import { ClearIcon, SearchIcon, SlidersIcon } from "@/ui/icons";
 import { PageRow } from "@/ui/PageRow";
@@ -23,7 +24,7 @@ export default function App() {
     const [openPage, setOpenPage] = useState<OpenPage | null>(null);
 
     const { themeSettings, isDark, update } = useThemeSettings();
-    const [showSettings, setShowSettings] = useState(false);
+    const [showSettings, setShowSettings] = useState(location.hash === SETTINGS_HASH);
 
     const matches = useMemo(() => sortAnnotations(searchAnnotations(annotations, query)), [annotations, query]);
     const groups = useMemo(() => groupByDomain(matches), [matches]);
