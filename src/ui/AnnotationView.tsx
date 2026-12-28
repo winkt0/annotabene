@@ -105,27 +105,14 @@ export function AnnotationView({ annotations, initialId, onBack, title }: Props)
     );
 }
 
-function splitSurroundingText(annotation: Annotation) {
-    const context = annotation.surrounding_text;
-    if (!context) return null;
-
-    const start = context.indexOf(annotation.annotated_text);
-    if (start === -1) return null;
-
-    return {
-        before: context.slice(0, start),
-        after: context.slice(start + annotation.annotated_text.length),
-    };
-}
-
 function Excerpt({ annotation }: { annotation: Annotation }) {
-    const split = splitSurroundingText(annotation);
+    const { before, after } = annotation.surrounding_text ?? {};
 
     return (
         <blockquote className="excerpt">
-            {split?.before && <span className="excerpt__context">…{split.before}</span>}
-            <div>{annotation.annotated_text}</div>
-            {split?.after && <span className="excerpt__context">{split.after}…</span>}
+            {before && <span className="excerpt__context">…{before}</span>}
+            <span className="mark">{annotation.annotated_text}</span>
+            {after && <span className="excerpt__context">{after}…</span>}
         </blockquote>
     );
 }

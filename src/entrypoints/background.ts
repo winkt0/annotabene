@@ -34,6 +34,9 @@ export default defineBackground(() => {
         const selection = window.getSelection();
         if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
         const range = selection.getRangeAt(0);
+        // Both survive extractContents(), which only moves the selected part out of them
+        const startBlock = blockOf(range.startContainer);
+        const endBlock = blockOf(range.endContainer);
         const span = document.createElement("span");
         span.style.color = color;
         span.appendChild(range.extractContents());
@@ -59,6 +62,7 @@ export default defineBackground(() => {
         const annotation: Annotation = {
             url,
             annotated_text: range.toString(),
+            surrounding_text: { before: textBefore(span, startBlock), after: textAfter(span, endBlock) },
             createdAt: now,
             updatedAt: now,
             favicon: favIconUrl,
@@ -67,5 +71,62 @@ export default defineBackground(() => {
             note: "",
         };
         return annotation;
+
+        // The helpers have to live in here, because only this function gets injected into the page
+
+        function textBefore(span: Element, block: Element | null) {
+            const text = collectText(span, block, "previousNode");
+            if (text.length <= 120) return text.trimStart();
+            // Don't start in the middle of a word
+            return text.slice(-120).replace(/^\S{0,20}\s/, "");
+        }
+
+        function textAfter(span: Element, block: Element | null) {
+            let last: Node = span;
+            while (last.lastChild) last = last.lastChild;
+            const text = collectText(last, block, "nextNode");
+            if (text.length <= 120) return text.trimEnd();
+            return text.slice(0, 120).replace(/\s\S{0,20}$/, "");
+        }
+
+        // Walks away from `from` until there is enough visible text, across paragraphs if necessary
+        function collectText(from: Node, block: Element | null, step: "previousNode" | "nextNode") {
+            const ignored = "script, style, noscript, template, textarea, select, button, nav, aside";
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+                node => {
+                    if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT;
+                    if (node.matches(ignored) || !node.checkVisibility({ visibilityProperty: true })) {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    return node.matches("br") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+                },
+            );
+            walker.currentNode = from;
+
+            let text = "";
+            while (text.length <= 120 && walker[step]()) {
+                const node = walker.currentNode;
+                let piece = " "; // <br>
+                if (node instanceof Text) {
+                    piece = node.data;
+                    // Neighbouring paragraphs have no whitespace between them in the DOM
+                    const nodeBlock = blockOf(node);
+                    if (nodeBlock !== block) piece = step === "nextNode" ? " " + piece : piece + " ";
+                    block = nodeBlock;
+                }
+                text = (step === "nextNode" ? text + piece : piece + text).replace(/\s+/g, " ");
+            }
+            return text;
+        }
+
+        function blockOf(node: Node) {
+            let element = node instanceof Element ? node : node.parentElement;
+            while (element && /^(inline|contents)/.test(getComputedStyle(element).display)) {
+                element = element.parentElement;
+            }
+            return element;
+        }
     }
 });

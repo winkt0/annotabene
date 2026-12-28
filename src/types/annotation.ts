@@ -5,7 +5,7 @@ export type Annotation = {
     url: string;
     website_title: string;
     annotated_text: string;
-    surrounding_text?: string;
+    surrounding_text?: { before: string; after: string };
     note: string;
     favicon?: string;
 };

@@ -67,7 +67,10 @@ function toAnnotation(entry: any): Annotation | null {
         updatedAt: isTimestamp(updatedAt) ? updatedAt : createdAt,
         website_title: typeof website_title === "string" ? website_title : "",
         note: typeof note === "string" ? note : "",
-        ...(typeof surrounding_text === "string" && { surrounding_text }),
+        ...(typeof surrounding_text?.before === "string" &&
+            typeof surrounding_text.after === "string" && {
+                surrounding_text: { before: surrounding_text.before, after: surrounding_text.after },
+            }),
         ...(typeof favicon === "string" && { favicon }),
     };
 }
