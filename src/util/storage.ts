@@ -2,7 +2,6 @@ import { storage } from "#imports";
 import type { Annotation } from "@/types/annotation";
 import { useEffect, useState } from "react";
 import { mergeAnnotations, type MergeResult } from "./backup";
-import { DEFAULT_SETTINGS, type ThemeSettings } from "./theme";
 
 export const annotationsStore = storage.defineItem<Annotation[]>("local:annotabene:annotations", {
     fallback: [],
@@ -33,6 +32,11 @@ export function useAnnotations() {
     return { annotations, loading };
 }
 
+export async function addAnnotation(annotation: Annotation) {
+    const current = await annotationsStore.getValue();
+    await annotationsStore.setValue([...current, annotation]);
+}
+
 export async function saveNote(id: string, note: string) {
     const current = await annotationsStore.getValue();
     await annotationsStore.setValue(
@@ -50,8 +54,3 @@ export async function importAnnotations(incoming: Annotation[]): Promise<MergeRe
     await annotationsStore.setValue(result.annotations);
     return result;
 }
-
-export const themeStore = storage.defineItem<ThemeSettings>("local:annotabene:theme", {
-    fallback: DEFAULT_SETTINGS,
-    version: 1,
-});

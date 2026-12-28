@@ -1,5 +1,5 @@
+import { storage } from "#imports";
 import { useEffect, useState } from "react";
-import { themeStore } from "./storage";
 
 export type Appearance = "system" | "light" | "dark";
 
@@ -29,6 +29,11 @@ export interface ThemeSettings {
 }
 
 export const DEFAULT_SETTINGS: ThemeSettings = { appearance: "system", paletteId: "manila" };
+
+export const themeStore = storage.defineItem<ThemeSettings>("local:annotabene:theme", {
+    fallback: DEFAULT_SETTINGS,
+    version: 1,
+});
 
 export function buildStyleVariables(palette: Palette, dark: boolean): Record<string, string> {
     const { surfaceHue: h, surfaceChroma: c } = palette;
