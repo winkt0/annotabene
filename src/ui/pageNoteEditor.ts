@@ -35,7 +35,7 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
     footer.className = "footer";
     const hint = document.createElement("span");
     hint.setAttribute("role", "status");
-    hint.textContent = "Annotated · Esc to skip";
+    hint.textContent = "Esc to skip";
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete";
