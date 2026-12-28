@@ -1085,6 +1085,71 @@ body {
     color: #d1435b;
 }
 
+/* ─── Import tab ──────────────────────────────────────────────────────────── */
+
+/* Fixed, because the document itself is only as large as the popup */
+.importer {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow-y: auto;
+    background: var(--paper);
+}
+
+.importer__panel {
+    box-sizing: border-box;
+    width: min(100%, 520px);
+    padding: 48px 40px 32px;
+    border: 2px dashed var(--rule-strong);
+    border-radius: 18px;
+    background: var(--sheet);
+    text-align: center;
+    transition:
+        border-color 180ms var(--ease-soft),
+        box-shadow 180ms var(--ease-soft);
+}
+
+.importer__panel.is-dragging {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-wash);
+}
+
+.importer__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.importer__hint {
+    margin: 10px 0 24px;
+    color: var(--ink-2);
+    font-size: 14px;
+    text-wrap: balance;
+}
+
+.importer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.importer__btn {
+    height: 42px;
+    padding: 0 22px;
+    font-size: 14px;
+}
+
+.importer__status {
+    min-height: 1.5em; /* keeps the panel from growing once there is a message */
+    margin: 18px 0 0;
+    color: var(--ink);
+    font-size: 14px;
+}
+
 /* ─── Annotation view ─────────────────────────────────────────────────────── */
 
 .annot {

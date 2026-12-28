@@ -1,9 +1,9 @@
 import type { Annotation } from "@/types/annotation";
 import { AnnotationRow } from "@/ui/AnnotationRow";
 import { AnnotationView } from "@/ui/AnnotationView";
-import { SETTINGS_HASH } from "@/ui/BackupSection";
 import { DomainGroupRow } from "@/ui/DomainGroupRow";
 import { ClearIcon, SearchIcon, SlidersIcon } from "@/ui/icons";
+import { IMPORT_HASH, ImportView } from "@/ui/ImportView";
 import { PageRow } from "@/ui/PageRow";
 import { SettingsView } from "@/ui/SettingsView";
 import { getByUrl, groupByDomain, groupByUrl, searchAnnotations, sortAnnotations } from "@/util/annotations";
@@ -24,7 +24,7 @@ export default function App() {
     const [openPage, setOpenPage] = useState<OpenPage | null>(null);
 
     const { themeSettings, isDark, update } = useThemeSettings();
-    const [showSettings, setShowSettings] = useState(location.hash === SETTINGS_HASH);
+    const [showSettings, setShowSettings] = useState(false);
 
     const matches = useMemo(() => sortAnnotations(searchAnnotations(annotations, query)), [annotations, query]);
     const groups = useMemo(() => groupByDomain(matches), [matches]);
@@ -35,6 +35,8 @@ export default function App() {
 
     const showPage = (url: string) => setOpenPage({ url });
     const showAnnotation = ({ url, id }: Annotation) => setOpenPage({ url, annotationId: id });
+
+    if (location.hash === IMPORT_HASH) return <ImportView />;
 
     return (
         <div className="popup">
