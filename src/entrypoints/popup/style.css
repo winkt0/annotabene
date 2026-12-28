@@ -1213,6 +1213,7 @@ body {
 }
 
 .stack__item {
+    position: relative;
     /* Grid items default to min-width: auto, which lets a nowrap teaser push the
      whole column wider than the popup. */
     min-width: 0;
@@ -1227,7 +1228,7 @@ body {
     align-items: baseline;
     gap: 5px;
     width: 100%;
-    padding: 7px 10px;
+    padding: 7px 36px 7px 10px; /* leaves room for the delete button */
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -1273,6 +1274,66 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* ─── Delete button ───────────────────────────────────────────────────────── */
+
+.delete {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        opacity 160ms var(--ease-soft),
+        color 160ms var(--ease-soft),
+        background-color 160ms var(--ease-soft);
+}
+
+.delete svg {
+    width: 14px;
+    height: 14px;
+}
+
+.delete:hover {
+    color: #d1435b;
+    background: var(--rule);
+}
+
+.delete.is-confirming {
+    padding: 0 8px;
+    background: #c93a53;
+    color: #ffffff;
+}
+
+.delete:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* On collapsed annotations it only shows up when needed */
+.teaser + .delete {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    opacity: 0;
+    transform: translateY(-50%);
+}
+
+.stack__item:hover .delete,
+.teaser:focus-visible + .delete,
+.teaser + .delete:focus-visible,
+.teaser + .delete.is-confirming {
+    opacity: 1;
 }
 
 /* ─── Active annotation ───────────────────────────────────────────────────── */
@@ -1388,7 +1449,7 @@ body {
 
 .card__meta {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     margin: 8px 2px 0;
     color: var(--ink-3);

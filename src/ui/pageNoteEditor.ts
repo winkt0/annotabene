@@ -5,15 +5,17 @@ interface Options {
     anchor: DOMRect;
     theme: ThemeSettings;
     onSave: (note: string) => Promise<void>;
+    onDelete: () => Promise<void>;
 }
 
 const GAP = 8;
 
 // Shows a small editor below the annotated text, inside the web page itself.
 // It's plain DOM in a shadow root, so neither side's styles can affect the other.
-export function openPageNoteEditor({ anchor, theme, onSave }: Options) {
+export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options) {
     const host = document.createElement("div");
-    host.style.cssText = "all: initial !important; display: block !important; position: absolute !important; z-index: 2147483647 !important;";
+    host.style.cssText =
+        "all: initial !important; display: block !important; position: absolute !important; z-index: 2147483647 !important;";
     const root = host.attachShadow({ mode: "closed" });
 
     const style = document.createElement("style");
@@ -34,12 +36,17 @@ export function openPageNoteEditor({ anchor, theme, onSave }: Options) {
     const hint = document.createElement("span");
     hint.setAttribute("role", "status");
     hint.textContent = "Annotated · Esc to skip";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Save";
-    button.title = "Enter";
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete";
+    deleteButton.textContent = "Delete";
+    deleteButton.title = "Delete this annotation";
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Save";
+    saveButton.title = "Enter";
 
-    footer.append(hint, button);
+    footer.append(hint, deleteButton, saveButton);
     card.append(field, footer);
     root.append(style, card);
 
@@ -52,27 +59,30 @@ export function openPageNoteEditor({ anchor, theme, onSave }: Options) {
     }
     card.style.colorScheme = dark ? "dark" : "light";
 
-    let saving = false;
+    let busy = false;
 
     function close() {
         window.removeEventListener("pointerdown", onOutsidePointer, true);
         host.remove();
     }
 
-    async function save() {
-        if (saving) return;
+    function save() {
         const note = field.value.trim();
         if (!note) return close();
+        run(() => onSave(note), "Couldn't save the note");
+    }
 
-        saving = true;
+    async function run(action: () => Promise<void>, errorMessage: string) {
+        if (busy) return;
+        busy = true;
         try {
-            await onSave(note);
+            await action();
             close();
         } catch {
             // Most likely the extension was reloaded or updated while the page stayed open
-            hint.textContent = "Couldn't save the note";
+            hint.textContent = errorMessage;
             hint.className = "error";
-            saving = false;
+            busy = false;
         }
     }
 
@@ -98,7 +108,8 @@ export function openPageNoteEditor({ anchor, theme, onSave }: Options) {
     for (const type of ["keydown", "keyup", "keypress"]) {
         host.addEventListener(type, event => event.stopPropagation());
     }
-    button.addEventListener("click", save);
+    saveButton.addEventListener("click", save);
+    deleteButton.addEventListener("click", () => run(onDelete, "Couldn't delete it"));
     window.addEventListener("pointerdown", onOutsidePointer, true);
 
     document.documentElement.append(host);
@@ -179,14 +190,17 @@ textarea::placeholder {
 .footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 4px;
     margin-top: 8px;
     color: var(--ink-3);
     font-size: 11px;
 }
 
-.error {
+.footer span {
+    flex: 1;
+}
+
+.footer .error {
     color: #d1435b;
 }
 
@@ -204,6 +218,17 @@ button {
 
 button:hover {
     filter: brightness(1.08);
+}
+
+button.delete {
+    background: transparent;
+    color: var(--ink-2);
+}
+
+button.delete:hover {
+    background: var(--rule);
+    color: #d1435b;
+    filter: none;
 }
 
 button:focus-visible {

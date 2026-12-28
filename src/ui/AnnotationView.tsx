@@ -1,7 +1,8 @@
 import type { Annotation } from "@/types/annotation";
 import { formatDate } from "@/util/annotations";
-import { saveNote } from "@/util/storage";
+import { removeAnnotation, saveNote } from "@/util/storage";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DeleteButton } from "./DeleteButton";
 import { BackIcon } from "./icons";
 
 interface Props {
@@ -87,15 +88,24 @@ export function AnnotationView({ annotations, initialId, onBack, title }: Props)
                                 <article className="card">
                                     <Excerpt annotation={annotation} />
                                     <NoteField id={annotation.id} note={annotation.note} />
-                                    <p className="card__meta">
-                                        <span></span>
+                                    <div className="card__meta">
                                         <time dateTime={new Date(annotation.createdAt).toISOString()}>
                                             {formatDate(annotation.createdAt)}
                                         </time>
-                                    </p>
+                                        <DeleteButton
+                                            label="Delete annotation"
+                                            onDelete={() => removeAnnotation(annotation.id)}
+                                        />
+                                    </div>
                                 </article>
                             ) : (
-                                <Teaser annotation={annotation} onSelect={() => setActiveId(annotation.id)} />
+                                <>
+                                    <Teaser annotation={annotation} onSelect={() => setActiveId(annotation.id)} />
+                                    <DeleteButton
+                                        label="Delete annotation"
+                                        onDelete={() => removeAnnotation(annotation.id)}
+                                    />
+                                </>
                             )}
                         </li>
                     ))}

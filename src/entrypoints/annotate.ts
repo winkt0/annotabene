@@ -1,6 +1,6 @@
 import type { Annotation } from "@/types/annotation";
 import { openPageNoteEditor } from "@/ui/pageNoteEditor";
-import { saveNote } from "@/util/storage";
+import { removeAnnotation, saveNote } from "@/util/storage";
 import { surroundingText } from "@/util/surroundingText";
 import { themeStore } from "@/util/theme";
 
@@ -25,7 +25,12 @@ export default defineUnlistedScript((): Annotation | undefined => {
 
     const anchor = Array.from(range.getClientRects()).at(-1) ?? range.getBoundingClientRect();
     themeStore.getValue().then(theme =>
-        openPageNoteEditor({ anchor, theme, onSave: note => saveNote(annotation.id, note) }),
+        openPageNoteEditor({
+            anchor,
+            theme,
+            onSave: note => saveNote(annotation.id, note),
+            onDelete: () => removeAnnotation(annotation.id),
+        }),
     );
 
     return annotation;

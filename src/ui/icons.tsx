@@ -76,3 +76,17 @@ export function CheckIcon() {
         </svg>
     );
 }
+
+export function TrashIcon() {
+    return (
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+                d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v3.5M9 7v3.5"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
