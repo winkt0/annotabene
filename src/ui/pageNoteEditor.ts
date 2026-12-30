@@ -1,10 +1,12 @@
 import { buildStyleVariables, paletteById, type ThemeSettings } from "@/util/theme";
+import { STAR_PATH } from "./starPath";
 
 interface Options {
     // Where the annotated text is, in viewport coordinates
     anchor: DOMRect;
     theme: ThemeSettings;
     onSave: (note: string) => Promise<void>;
+    onFavorite: (favorite: boolean) => Promise<void>;
     onDelete: () => Promise<void>;
 }
 
@@ -12,7 +14,7 @@ const GAP = 8;
 
 // Shows a small editor below the annotated text, inside the web page itself.
 // It's plain DOM in a shadow root, so neither side's styles can affect the other.
-export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options) {
+export function openPageNoteEditor({ anchor, theme, onSave, onFavorite, onDelete }: Options) {
     const host = document.createElement("div");
     host.style.cssText =
         "all: initial !important; display: block !important; position: absolute !important; z-index: 2147483647 !important;";
@@ -36,6 +38,11 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
     const hint = document.createElement("span");
     hint.setAttribute("role", "status");
     hint.textContent = "Esc to skip";
+    const favoriteButton = document.createElement("button");
+    favoriteButton.type = "button";
+    favoriteButton.className = "favorite";
+    favoriteButton.setAttribute("aria-label", "Favorite");
+    favoriteButton.append(starIcon());
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete";
@@ -46,7 +53,7 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
     saveButton.textContent = "Save";
     saveButton.title = "Enter";
 
-    footer.append(hint, deleteButton, saveButton);
+    footer.append(hint, favoriteButton, deleteButton, saveButton);
     card.append(field, footer);
     root.append(style, card);
 
@@ -60,6 +67,10 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
     card.style.colorScheme = dark ? "dark" : "light";
 
     let busy = false;
+    let favorite = false;
+    let savedFavorite = false;
+    let favoriteSaves = Promise.resolve();
+    showFavorite();
 
     function close() {
         window.removeEventListener("pointerdown", onOutsidePointer, true);
@@ -76,6 +87,8 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
         if (busy) return;
         busy = true;
         try {
+            // Every change rewrites the whole list, so overlapping ones could undo each other
+            await favoriteSaves;
             await action();
             close();
         } catch {
@@ -84,6 +97,31 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
             hint.className = "error";
             busy = false;
         }
+    }
+
+    // Saved right away, so it sticks even if the note is skipped
+    function toggleFavorite() {
+        if (busy) return;
+        favorite = !favorite;
+        showFavorite();
+
+        const target = favorite;
+        favoriteSaves = favoriteSaves.then(async () => {
+            try {
+                await onFavorite(target);
+                savedFavorite = target;
+            } catch {
+                favorite = savedFavorite;
+                showFavorite();
+                hint.textContent = "Couldn't save the favorite";
+                hint.className = "error";
+            }
+        });
+    }
+
+    function showFavorite() {
+        favoriteButton.setAttribute("aria-pressed", String(favorite));
+        favoriteButton.title = favorite ? "Remove from favorites" : "Add to favorites";
     }
 
     function onOutsidePointer(event: PointerEvent) {
@@ -109,6 +147,9 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
         host.addEventListener(type, event => event.stopPropagation());
     }
     saveButton.addEventListener("click", save);
+    favoriteButton.addEventListener("click", toggleFavorite);
+    // Keeps the cursor in the note, so Enter still saves it
+    favoriteButton.addEventListener("mousedown", event => event.preventDefault());
     deleteButton.addEventListener("click", () => run(onDelete, "Couldn't delete it"));
     window.addEventListener("pointerdown", onOutsidePointer, true);
 
@@ -116,6 +157,18 @@ export function openPageNoteEditor({ anchor, theme, onSave, onDelete }: Options)
     resize();
     place(host, card, anchor);
     field.focus({ preventScroll: true });
+}
+
+// Built node by node, because pages can forbid innerHTML through Trusted Types
+function starIcon() {
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("d", STAR_PATH);
+    svg.append(path);
+    return svg;
 }
 
 function place(host: HTMLElement, card: HTMLElement, anchor: DOMRect) {
@@ -229,6 +282,37 @@ button.delete:hover {
     background: var(--rule);
     color: #d1435b;
     filter: none;
+}
+
+button.favorite {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    padding: 0;
+    background: transparent;
+    color: var(--ink-2);
+}
+
+button.favorite:hover {
+    background: var(--rule);
+    filter: none;
+}
+
+button.favorite[aria-pressed="true"] {
+    color: var(--accent);
+}
+
+.favorite svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+
+.favorite[aria-pressed="true"] svg {
+    fill: currentColor;
 }
 
 button:focus-visible {

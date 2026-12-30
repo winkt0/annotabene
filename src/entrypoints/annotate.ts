@@ -1,6 +1,6 @@
 import type { Annotation } from "@/types/annotation";
 import { openPageNoteEditor } from "@/ui/pageNoteEditor";
-import { removeAnnotation, saveNote } from "@/util/storage";
+import { removeAnnotation, saveNote, setFavorite } from "@/util/storage";
 import { surroundingText } from "@/util/surroundingText";
 import { themeStore } from "@/util/theme";
 
@@ -29,6 +29,7 @@ export default defineUnlistedScript((): Annotation | undefined => {
             anchor,
             theme,
             onSave: note => saveNote(annotation.id, note),
+            onFavorite: favorite => setFavorite(annotation.id, favorite),
             onDelete: () => removeAnnotation(annotation.id),
         }),
     );

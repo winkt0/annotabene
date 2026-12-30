@@ -3,6 +3,7 @@ import { formatDate } from "@/util/annotations";
 import { removeAnnotation, saveNote } from "@/util/storage";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DeleteButton } from "./DeleteButton";
+import { FavoriteButton } from "./FavoriteButton";
 import { BackIcon } from "./icons";
 
 interface Props {
@@ -92,19 +93,25 @@ export function AnnotationView({ annotations, initialId, onBack, title }: Props)
                                         <time dateTime={new Date(annotation.createdAt).toISOString()}>
                                             {formatDate(annotation.createdAt)}
                                         </time>
-                                        <DeleteButton
-                                            label="Delete annotation"
-                                            onDelete={() => removeAnnotation(annotation.id)}
-                                        />
+                                        <div className="stack__actions">
+                                            <DeleteButton
+                                                label="Delete annotation"
+                                                onDelete={() => removeAnnotation(annotation.id)}
+                                            />
+                                            <FavoriteButton annotation={annotation} />
+                                        </div>
                                     </div>
                                 </article>
                             ) : (
                                 <>
                                     <Teaser annotation={annotation} onSelect={() => setActiveId(annotation.id)} />
-                                    <DeleteButton
-                                        label="Delete annotation"
-                                        onDelete={() => removeAnnotation(annotation.id)}
-                                    />
+                                    <div className="stack__actions">
+                                        <DeleteButton
+                                            label="Delete annotation"
+                                            onDelete={() => removeAnnotation(annotation.id)}
+                                        />
+                                        <FavoriteButton annotation={annotation} />
+                                    </div>
                                 </>
                             )}
                         </li>

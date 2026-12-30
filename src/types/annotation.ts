@@ -8,4 +8,5 @@ export type Annotation = {
     surrounding_text?: { before: string; after: string };
     note: string;
     favicon?: string;
+    favorite?: boolean;
 };

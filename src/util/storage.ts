@@ -37,10 +37,20 @@ export async function addAnnotation(annotation: Annotation) {
     await annotationsStore.setValue([...current, annotation]);
 }
 
-export async function saveNote(id: string, note: string) {
+export function saveNote(id: string, note: string) {
+    return updateAnnotation(id, { note });
+}
+
+export function setFavorite(id: string, favorite: boolean) {
+    return updateAnnotation(id, { favorite });
+}
+
+async function updateAnnotation(id: string, changes: Partial<Annotation>) {
     const current = await annotationsStore.getValue();
     await annotationsStore.setValue(
-        current.map(annotation => (annotation.id === id ? { ...annotation, note, updatedAt: Date.now() } : annotation)),
+        current.map(annotation =>
+            annotation.id === id ? { ...annotation, ...changes, updatedAt: Date.now() } : annotation,
+        ),
     );
 }
 

@@ -54,7 +54,8 @@ export function mergeAnnotations(current: Annotation[], incoming: Annotation[]):
 function toAnnotation(entry: any): Annotation | null {
     if (typeof entry !== "object" || entry === null) return null;
 
-    const { id, url, website_title, annotated_text, surrounding_text, note, favicon, createdAt, updatedAt } = entry;
+    const { id, url, website_title, annotated_text, surrounding_text, note, favicon, favorite, createdAt, updatedAt } =
+        entry;
     if (typeof id !== "string" || !id) return null;
     if (typeof annotated_text !== "string") return null;
     if (!isWebUrl(url) || !isTimestamp(createdAt)) return null;
@@ -72,6 +73,7 @@ function toAnnotation(entry: any): Annotation | null {
                 surrounding_text: { before: surrounding_text.before, after: surrounding_text.after },
             }),
         ...(typeof favicon === "string" && { favicon }),
+        ...(typeof favorite === "boolean" && { favorite }),
     };
 }
 

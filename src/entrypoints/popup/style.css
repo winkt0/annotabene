@@ -196,7 +196,7 @@ body {
 .tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(2, 92px);
+    grid-template-columns: repeat(3, 102px);
     width: fit-content;
     padding: 3px;
     border-radius: 11px;
@@ -208,7 +208,7 @@ body {
     top: 3px;
     bottom: 3px;
     left: 3px;
-    width: calc(50% - 3px);
+    width: calc((100% - 6px) / 3);
     border-radius: 8px;
     background: var(--sheet);
     box-shadow:
@@ -339,6 +339,10 @@ body {
     transition: transform 260ms var(--ease);
 }
 
+.row__content--action {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+
 .row:hover .row__content {
     transform: translateY(-1px);
 }
@@ -402,6 +406,18 @@ body {
 
 .row__title--empty {
     color: var(--ink-3);
+}
+
+.row__title--quote {
+    white-space: normal;
+}
+
+.row__quote {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
 }
 
 .row__annotated_text {
@@ -1228,7 +1244,7 @@ body {
     align-items: baseline;
     gap: 5px;
     width: 100%;
-    padding: 7px 36px 7px 10px; /* leaves room for the delete button */
+    padding: 7px 62px 7px 10px; /* leaves room for the buttons */
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -1320,19 +1336,83 @@ body {
     outline-offset: 1px;
 }
 
-/* On collapsed annotations it only shows up when needed */
-.teaser + .delete {
+/* ─── Favorite button ─────────────────────────────────────────────────────── */
+
+.favorite {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition:
+        opacity 160ms var(--ease-soft),
+        color 160ms var(--ease-soft),
+        background-color 160ms var(--ease-soft);
+}
+
+.favorite svg {
+    width: 15px;
+    height: 15px;
+}
+
+.favorite:hover {
+    color: var(--ink);
+    background: var(--rule);
+}
+
+.favorite.is-favorite {
+    color: var(--accent);
+}
+
+.favorite.is-favorite path {
+    fill: currentColor;
+}
+
+.favorite:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* Lifted above the row title's stretched click area */
+.row .favorite {
+    position: relative;
+    z-index: 1;
+    margin: -2px -4px 0 0;
+}
+
+/* ─── Annotation actions ──────────────────────────────────────────────────── */
+
+.stack__actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* On collapsed annotations they only show up when needed, except for the star of a favorite */
+.teaser + .stack__actions {
     position: absolute;
     top: 50%;
     right: 6px;
-    opacity: 0;
     transform: translateY(-50%);
 }
 
-.stack__item:hover .delete,
-.teaser:focus-visible + .delete,
-.teaser + .delete:focus-visible,
-.teaser + .delete.is-confirming {
+.teaser + .stack__actions .delete,
+.teaser + .stack__actions .favorite:not(.is-favorite) {
+    opacity: 0;
+}
+
+.stack__item:hover .stack__actions button.delete,
+.stack__item:hover .stack__actions button.favorite,
+.teaser:focus-visible + .stack__actions button.delete,
+.teaser:focus-visible + .stack__actions button.favorite,
+.teaser + .stack__actions:has(:focus-visible) button.delete,
+.teaser + .stack__actions:has(:focus-visible) button.favorite {
     opacity: 1;
 }
 

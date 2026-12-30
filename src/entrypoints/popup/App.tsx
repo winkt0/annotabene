@@ -12,7 +12,8 @@ import { useThemeSettings } from "@/util/theme";
 import { useMemo, useState } from "react";
 import "./style.css";
 
-type View = "all" | "by-website";
+const VIEWS = ["all", "by-website", "favorites"] as const;
+type View = (typeof VIEWS)[number];
 
 // The page open in AnnotationView, and the annotation to expand there, if a specific one was clicked
 type OpenPage = { url: string; annotationId?: string };
@@ -29,6 +30,7 @@ export default function App() {
     const matches = useMemo(() => sortAnnotations(searchAnnotations(annotations, query)), [annotations, query]);
     const groups = useMemo(() => groupByDomain(matches), [matches]);
     const pages = useMemo(() => groupByUrl(matches), [matches]);
+    const favorites = useMemo(() => matches.filter(annotation => annotation.favorite), [matches]);
     const searching = query.trim().length > 0;
 
     const pageAnnotations = openPage ? getByUrl(annotations, openPage.url) : [];
@@ -82,7 +84,10 @@ export default function App() {
                         </div>
 
                         <div className="topbar__row">
-                            <nav className="tabs" style={{ "--active": view === "all" ? 0 : 1 } as React.CSSProperties}>
+                            <nav
+                                className="tabs"
+                                style={{ "--active": VIEWS.indexOf(view) } as React.CSSProperties}
+                            >
                                 <span className="tabs__pill" aria-hidden="true" />
                                 <button
                                     type="button"
@@ -100,6 +105,14 @@ export default function App() {
                                     By site
                                     <span className="tabs__count">{groups.length}</span>
                                 </button>
+                                <button
+                                    type="button"
+                                    className={`tabs__tab${view === "favorites" ? " is-active" : ""}`}
+                                    onClick={() => setView("favorites")}
+                                >
+                                    Favorites
+                                    <span className="tabs__count">{favorites.length}</span>
+                                </button>
                             </nav>
 
                             <button
@@ -114,8 +127,19 @@ export default function App() {
                     </header>
 
                     <main className="list">
-                        {loading ? null : matches.length === 0 ? (
-                            <Empty searching={query.length > 0} />
+                        {loading ? null : (view === "favorites" ? favorites : matches).length === 0 ? (
+                            <Empty searching={searching} favorites={view === "favorites"} />
+                        ) : view === "favorites" ? (
+                            <ul className="list__items">
+                                {favorites.map(annotation => (
+                                    <AnnotationRow
+                                        key={annotation.id}
+                                        annotation={annotation}
+                                        quoteFirst
+                                        openAnnotation={showAnnotation}
+                                    />
+                                ))}
+                            </ul>
                         ) : view === "all" ? (
                             <ul className="list__items">
                                 {searching
@@ -148,10 +172,10 @@ export default function App() {
     );
 }
 
-function Empty({ searching }: { searching: boolean }) {
-    return (
-        <p className="empty">
-            {searching ? "No Results" : "Annotate a page to start your collection. Your annotations will show up here."}
-        </p>
-    );
+function Empty({ searching, favorites }: { searching: boolean; favorites: boolean }) {
+    let message = "Annotate a page to start your collection. Your annotations will show up here.";
+    if (searching) message = "No Results";
+    else if (favorites) message = "Star an annotation to add it to your favorites. They will show up here.";
+
+    return <p className="empty">{message}</p>;
 }

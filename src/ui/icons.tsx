@@ -1,3 +1,5 @@
+import { STAR_PATH } from "./starPath";
+
 export function SearchIcon() {
     return (
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -87,6 +89,15 @@ export function TrashIcon() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
+        </svg>
+    );
+}
+
+// Outlined by default, CSS fills it in for favorites
+export function StarIcon() {
+    return (
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d={STAR_PATH} stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
     );
 }
